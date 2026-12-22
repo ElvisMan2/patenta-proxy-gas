@@ -1,0 +1,59 @@
+<form id="patenta-form">
+  <label>
+    Nombres
+    <input type="text" name="nombres" required>
+  </label>
+
+  <label>
+    Apellido paterno
+    <input type="text" name="apellido_paterno" required>
+  </label>
+
+  <label>
+    Apellido materno
+    <input type="text" name="apellido_materno" required>
+  </label>
+
+  <button type="submit">Enviar</button>
+  <p id="patenta-mensaje" aria-live="polite"></p>
+</form>
+
+<script>
+(function () {
+  const form = document.getElementById('patenta-form');
+  const mensaje = document.getElementById('patenta-mensaje');
+  const boton = form.querySelector('button');
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    boton.disabled = true;
+    mensaje.textContent = 'Enviando...';
+
+    const datos = {
+      nombres: form.elements.nombres.value,
+      apellido_paterno: form.elements.apellido_paterno.value,
+      apellido_materno: form.elements.apellido_materno.value
+    };
+
+    try {
+      const respuesta = await fetch('/wp-json/patenta/v1/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      });
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok || !resultado.ok) {
+        throw new Error(resultado.message || 'No se pudo enviar el formulario.');
+      }
+
+      mensaje.textContent = resultado.message;
+      form.reset();
+    } catch (error) {
+      mensaje.textContent = error.message || 'Ocurrió un error al enviar.';
+    } finally {
+      boton.disabled = false;
+    }
+  });
+})();
+</script>
